@@ -139,47 +139,97 @@ field.oninput=e=>update(e.isComposing?750:300);
 field.oncompositionend=()=>update();
 update();
 
-async function loadImage() {
-  const img=new Image();
-  img.src='./model.png';
-  const script=document.createElement('script');
-  script.src='./vendor/jsQR.js';
-  const ready=new Promise((resolve,reject)=>{
-    script.onload=resolve; script.onerror=reject; document.head.append(script);
-  });
-  await Promise.all([img.decode(),ready]);
-  const canvas=document.createElement('canvas');
-  const w=canvas.width=img.naturalWidth,h=canvas.height=img.naturalHeight;
-  const ctx=canvas.getContext('2d');
-  ctx.drawImage(img,0,0);
-  const code=window.jsQR(ctx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});
-  if(!code) throw Error('モデル画像を読み取れませんでした。');
-  return Uint8Array.from(code.binaryData);
+// Without a model link, only display the public QR. Decode its pixels on request.
+const scan=$('#scan'), qrCanvas=$('#qr');
+function showQR() {
+  const full=$('#full');
+  full.width=qrCanvas.width; full.height=qrCanvas.height;
+  full.getContext('2d').drawImage(qrCanvas,0,0);
+  $('#large').disabled=$('#png').disabled=false;
+  $('#qr-info').textContent='読み取りにくいときはQRをタップして拡大';
 }
-async function start() {
-  if(!crypto.subtle) throw Error('モデルの確認にはHTTPSまたはlocalhostが必要です。');
-  const hash=location.hash;
-  model=await verify(hash?decode(hash):await loadImage());
+async function displayPoster() {
+  const image=new Image();
+  image.src='./koyori-pico-996B.png';
+  try { await image.decode(); }
+  catch { throw Error('QR画像を表示できませんでした。ページを開き直してください。'); }
+  qrCanvas.width=image.naturalWidth; qrCanvas.height=image.naturalHeight;
+  qrCanvas.getContext('2d').drawImage(image,0,0);
+  showQR();
+  scan.disabled=false;
+}
+async function readScreen() {
+  const {width,height}=qrCanvas;
+  const pixels=qrCanvas.getContext('2d').getImageData(0,0,width,height).data;
+  const reader=new Worker('./scan.js');
+  try {
+    const value=await new Promise((resolve,reject)=>{
+      reader.onmessage=e=>resolve(e.data);
+      reader.onerror=()=>reject(Error('QRの読み取りを開始できませんでした。もう一度お試しください。'));
+      reader.postMessage({pixels,width,height},[pixels.buffer]);
+    });
+    if(!value) throw Error('画面のQRを読み取れませんでした。ページを開き直してください。');
+    // Only extract the model. Never follow a URL supplied by the image.
+    return new URL(value).hash;
+  } finally {
+    reader.terminate();
+  }
+}
+async function activate(hash,fromScreen) {
+  model=await verify(decode(hash));
+  $('#standby').hidden=$('#load-actions').hidden=true;
+  $('.player').hidden=$('#audio-actions').hidden=false;
+  $('#intro-text').textContent='かなを入力すると、ブラウザーの中でこよりが話します。';
+  $('#model-note').classList.add('loaded');
+  $('#model-note').textContent=(fromScreen?'画面のQR':'リンク')+'から'+model.length+'バイトを復元しました。';
+  $('#send-title span').textContent='別の端末で試す';
   update(0);
-  if(hash) {
-    $('#send-title').lastChild.textContent='別の端末で試す';
-    $('#qr-info').textContent='リンクから996バイトを復元しました。';
-  } else $('#qr-info').textContent='読み取りにくいときはQRをタップして拡大';
   try {
     const base=location.origin+location.pathname;
     const {qr,url}=shareCode(window.qrcode,base,model);
     link=url;
-    for(const [id,scale] of [['#qr',10],['#full',10]]) paintCode($(id),qr,scale);
-    $('#large').disabled=$('#copy').disabled=$('#png').disabled=false;
+    paintCode(qrCanvas,qr);
+    showQR();
+    $('#copy').hidden=$('#copy').disabled=false;
     if(['localhost','127.0.0.1','[::1]'].includes(location.hostname))
       $('#qr-info').textContent='ローカル確認用です。公開先でQRを保存してください。';
   } catch {
-    $('#qr-info').textContent='QRを作成できませんでした。短い公開URLでお試しください。';
+    $('#qr-info').textContent='共有用QRを作成できませんでした。短い公開URLでお試しください。';
   }
 }
-window.addEventListener('hashchange',()=>location.reload());
-document.addEventListener('DOMContentLoaded',()=>start().catch(e=>{
+function showError(e) {
   setStatus('読込エラー','bad');
+  if(location.hash) $('#scan span').textContent='モデルを読み込めませんでした';
   $('#fatal span').textContent=e.message||'モデルを読み込めませんでした。';
   $('#fatal').hidden=false;
-}));
+}
+scan.onclick=async()=>{
+  if(scan.disabled||model) return;
+  scan.disabled=true;
+  $('#fatal').hidden=true;
+  $('#scan span').textContent='QRを読み取り中…';
+  setStatus('QRを読み取り中');
+  $('.qr').classList.add('scanning');
+  try {
+    await activate(await readScreen(),true);
+  } catch(e) {
+    showError(e);
+    $('#scan span').textContent='この画面のQRを読み込む';
+    scan.disabled=false;
+  } finally {
+    $('.qr').classList.remove('scanning');
+  }
+};
+$('#how').onclick=()=>{
+  $('#about').focus({preventScroll:true});
+  $('#about').scrollIntoView({block:'start'});
+};
+async function start() {
+  if(!crypto.subtle) throw Error('モデルの確認にはHTTPSまたはlocalhostが必要です。');
+  if(!location.hash) return displayPoster();
+  setStatus('モデルを確認中');
+  $('#scan span').textContent='モデルを確認中…';
+  await activate(location.hash,false);
+}
+window.addEventListener('hashchange',()=>location.reload());
+document.addEventListener('DOMContentLoaded',()=>start().catch(showError));

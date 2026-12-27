@@ -10,7 +10,12 @@ import qrcode from '../docs/vendor/qrcode.js';
 
 const model=new Uint8Array(readFileSync('speakers/koyori/model/pico.bin'));
 await verify(model);
-assert.equal(unpack(model).reduce((n,a)=>n+a.length,0),1944);
+const groups=unpack(model);
+const count=groups.reduce((n,a)=>n+a.length,0);
+assert.equal(count,1944);
+assert.equal(groups.length,10);
+assert.equal(model.length,4+groups.length*2+count/2);
+assert.equal(encode(model).length,1594);
 assert.throws(()=>unpack(model.slice(1)));
 assert.throws(()=>decode('#P1.BAD'));
 assert.throws(()=>decode('#P1.'+'Z'.repeat(1594)));
