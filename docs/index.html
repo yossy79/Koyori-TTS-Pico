@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f4">
+  <meta name="referrer" content="no-referrer">
+  <title>Koyori-TTS Pico ｜ 996バイトの声を、QRに。</title>
+  <meta name="description" content="日本語の音声モデルをQRコード1枚に。かなを入力して、ブラウザーでこよりの声を聴いてみよう。">
+  <link rel="icon" href="./icon.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./vendor/qrcode.js" defer></script>
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6L10 14m-1-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+    <symbol id="bars" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></symbol>
+  </svg>
+  <header><nav class="wrap">
+    <a class="brand" href="./"><img width="35" height="35" src="./icon.svg" alt="">Koyori-TTS <em>Pico</em></a>
+    <button class="plain" data-open="about">仕組み</button>
+    <a href="./terms.html" target="_blank" rel="noopener">利用条件<svg class="ico"><use href="#link"/></svg></a>
+  </nav></header>
+  <main class="wrap">
+    <section class="intro">
+      <div>
+        <h1><span>996</span>バイトの<br class="narrow">声を、QRに。</h1>
+        <p>かなを入力すると、ブラウザーの中でこよりが話します。</p>
+      </div>
+      <img src="./pico.svg" alt="" width="236" height="141">
+    </section>
+    <noscript>このデモにはJavaScriptが必要です。</noscript>
+    <div id="fatal" hidden role="alert"><span></span> <a href="./">通常版を開く</a></div>
+    <div class="panels">
+      <section class="voice panel" aria-label="音声合成">
+        <div class="heading">
+          <h2><svg class="ico"><use href="#bars"/></svg>こより<span class="tag">F_Color</span></h2>
+          <span id="status" role="status">QRを読み込み中</span>
+        </div>
+        <div class="editor">
+          <label for="text">読み上げるかな</label>
+          <button class="plain help" data-open="help">書き方<span>?</span></button>
+          <textarea id="text" rows="3" maxlength="160" spellcheck="false" placeholder="ここにひらがな・カタカナを入力" autocapitalize="off" aria-describedby="error">こんにちわ、こより|ぴ↓こです。</textarea>
+          <span class="counter"><span id="count">0</span> / 160</span>
+        </div>
+        <div id="error" role="alert" hidden></div>
+        <div id="examples">
+          <span>例文</span>
+          <button data-text="こんにちわ、こより|ぴ↓こです。">あいさつ</button>
+          <button data-text="わたしの|こ↓えわ、たったの|きゅ↓ーひゃく|きゅーじゅーろく|ば↓いとです。">声のサイズ</button>
+          <button data-text="あお↓い|う↓みを、ゆっく↓り|ながめ↓ていました。">青い海</button>
+          <button data-text="あした、あ↓めが|ふ↓るの？">明日の天気</button>
+        </div>
+        <div class="player">
+          <div class="track">
+            <canvas id="wave" aria-hidden="true"></canvas>
+            <input type="range" id="seek" min="0" max="1" value="0" step="0.001" aria-label="再生位置" disabled>
+          </div>
+          <output id="time">0:00 / 0:00</output>
+        </div>
+        <div class="actions">
+          <button id="play" class="primary" disabled>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path id="playmark" fill="currentColor" d="M5 4Q5 2 7 3L21 11Q23 12 21 13L7 21Q5 22 5 20Z"/></svg>
+            <span>再生する</span>
+          </button>
+          <button id="wav" disabled><svg class="ico"><use href="#save"/></svg>WAVを保存</button>
+        </div>
+        <p class="privacy"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>入力した文章と音声は端末内で処理されます。</p>
+      </section>
+      <section class="qr panel" aria-labelledby="send-title">
+        <h2 id="send-title"><svg class="ico"><use href="#phone"/></svg>スマホで試す</h2>
+        <p>カメラで読み取ると、QRに入った<br><strong>996バイトのモデル</strong>で話せます。</p>
+        <button class="picture" id="large" data-open="zoom" aria-label="モデル入りQRコードを拡大" disabled>
+          <canvas id="qr" width="274" height="274"></canvas>
+          <svg class="ico"><use href="#expand"/></svg>
+        </button>
+        <div class="qr-actions">
+          <button class="plain" id="png" disabled><svg class="ico"><use href="#save"/></svg>QRを保存</button>
+          <button class="plain" id="copy" disabled>
+           <svg class="ico" viewBox="0 0 24 24"><path d="m10 14 4-4m-6 1-3 3a4 4 0 0 0 6 6l3-3m2-4 3-3a4 4 0 0 0-6-6l-3 3"/></svg><span>リンクをコピー</span>
+          </button>
+        </div>
+        <small id="qr-info" role="status"></small>
+      </section>
+    </div>
+    <footer>
+      <span>996バイトは音響モデルのサイズです。発声器と画面のコードは別に読み込みます。</span>
+      <a href="./terms.html" target="_blank" rel="noopener">話者 Koyori の利用条件<svg class="ico"><use href="#link"/></svg></a>
+    </footer>
+  </main>
+  <dialog id="zoom" aria-labelledby="zoom-title">
+    <form method="dialog"><h2 id="zoom-title">モデル入りQRコード</h2><button aria-label="閉じる"><svg class="ico"><use href="#x"/></svg></button></form>
+    <canvas id="full"></canvas><p>スマホのカメラで全体を写してリンクを開いてください。</p>
+  </dialog>
+  <dialog id="help" aria-labelledby="help-title">
+    <form method="dialog"><h2 id="help-title">かなの書き方</h2><button aria-label="閉じる"><svg class="ico"><use href="#x"/></svg></button></form>
+    <p>ひらがな・カタカナで、聞こえるとおりに入力します。「今日は」は「きょーわ」と書きます。漢字・数字・英字は読めません。</p>
+    <dl>
+      <dt>、。？</dt><dd>間を入れます。「？」は疑問文です。</dd>
+      <dt>｜</dt><dd>間を空けずに、アクセントのまとまりを区切ります。空白も使えます。</dd>
+      <dt>↓</dt><dd>直前の音にアクセントの山を置きます。ひと区切りにつき1回まで使えます。</dd>
+    </dl>
+    <p class="example">あした、あ↓めが|ふ↓るの？</p>
+    <p>記号なしでも読み上げられます。長い文は分けてお試しください。</p>
+  </dialog>
+  <dialog id="about" aria-labelledby="about-title">
+    <form method="dialog"><h2 id="about-title">声をQRに入れる仕組み</h2><button aria-label="閉じる"><svg class="ico"><use href="#x"/></svg></button></form>
+    <h3>996バイトに何が入っているの？</h3>
+    <p>話者 Koyori の声を作るニューラルネットの重みです。1,944個の値を4ビットずつに詰め、尺度とヘッダーを加えました。同じ層を4回使い、音の長さや高さ、音色を予測します。</p>
+    <h3>スマホで読み取ると？</h3>
+    <p>QRのリンクの「#」以降に重みがすべて入っています。ブラウザーはページと発声器を取得し、リンクからモデルを復元します。通常のアクセスでは、同じ重みを収めたQR画像を読み込みます。</p>
+    <p>共有するのはモデルとページの場所だけです。入力した文章や音声は含みません。</p>
+    <h3>利用するときは</h3>
+    <p>モデルの再配布には規約や権利表示の添付が必要です。音声の利用にも<a href="./terms.html" target="_blank" rel="noopener">話者ごとの条件</a>があります。</p>
+  </dialog>
+</body>
+</html>
