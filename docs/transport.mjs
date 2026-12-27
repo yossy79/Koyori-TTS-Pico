@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Five bytes fit in exactly eight QR alphanumeric characters, including leading zeroes.
 export const SIZE=996;
+export const DEMO_URL='https://koyori.yosbase.dev/pico/';
 export const SHA256='b7c6545191264cb9dbb7c52cd2c662cd1d7acb95df672f7422971034411e37a0';
 const invalid=()=>new Error('QRのデータが不完全か、別のモデルです。もう一度読み取ってください。');
 export async function verify(bytes) {

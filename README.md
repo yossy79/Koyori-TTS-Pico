@@ -2,14 +2,14 @@
 
 **996バイトの日本語音声モデルを、QRコード1枚でスマホに。**
 
-[デモを開く](https://koyori-tts-pico.pages.dev/)　·　[モデル入りQRを原寸で開く](https://koyori-tts-pico.pages.dev/koyori-pico-996B.png)　·　[利用条件](https://koyori-tts-pico.pages.dev/terms)
+[デモを開く](https://koyori.yosbase.dev/pico/)　·　[モデル入りQRを原寸で開く](https://koyori.yosbase.dev/pico/koyori-pico-996B.png)　·　[利用条件](https://koyori.yosbase.dev/pico/terms)
 
-<a href="https://koyori-tts-pico.pages.dev/koyori-pico-996B.png"><img src="docs/koyori-pico-996B.png" width="411" alt="スマホ用QRコード。F_Color の重み996バイトとデモのURLを収録。"></a>
+<a href="https://koyori.yosbase.dev/pico/koyori-pico-996B.png"><img src="docs/koyori-pico-996B.png" width="411" alt="スマホ用QRコード。F_Color の重み996バイトとデモのURLを収録。"></a>
 
 話者 Koyori の F_Color を使ったブラウザーデモです。QRを読み取るまで声は出ません。
 
 - **スマホのカメラで読む**　上のQRからリンクを開き、「再生する」を押します。
-- **今の端末だけで試す**　[デモ](https://koyori-tts-pico.pages.dev/)の「この画面のQRを読み込む」を押し、読み取りが終わったら「再生する」を押します。カメラは不要です。
+- **今の端末だけで試す**　[デモ](https://koyori.yosbase.dev/pico/)の「この画面のQRを読み込む」を押し、読み取りが終わったら「再生する」を押します。カメラは不要です。
 
 どちらも例文を選んだり、自分でかなを入力したりできます。24 kHz・16 bit・モノラルのWAV保存にも対応しています。
 
@@ -25,9 +25,9 @@
 | Build command | 空欄 |
 | Build output directory | `docs` |
 
-配信に必要なファイルはすべて [docs/](docs/) にあります。初期画面は本番用の固定QRを表示します。読み取り後は開いているページのURLで共有用QRを作り直します。そのためプレビューから読み取り後に保存すると、そのプレビューを開くQRになります。読み取りにくいときはQRをタップして拡大できます。
+配信に必要なファイルはすべて [docs/](docs/) にあります。配布画像、画面のQR、「リンクをコピー」のリンク先はすべて [本番デモ](https://koyori.yosbase.dev/pico/) です。読み取りにくいときはQRをタップして拡大できます。
 
-上の配布用画像は本番サイトで保存した固定版です。ドメインやモデルが変わったら、新しい本番サイトで保存し直し、`docs/koyori-pico-996B.png` とリンクおよび検証先を更新してください。
+リンク先を変更するときは [transport.mjs](docs/transport.mjs) の `DEMO_URL` を更新し、「この画面のQRを読み込む」を押してから「QRを保存」で配布画像を作り直します。`docs/koyori-pico-996B.png` とこの文書のリンク、検証先も更新してください。
 
 ## 入力例
 
@@ -60,7 +60,7 @@ URLの `#P1.` 以降に [pico.bin](speakers/koyori/model/pico.bin) の全バイ�
 python -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-[ローカルのデモ](http://127.0.0.1:8000/)を開きます。ローカルで生成したQRは別の端末からは使えません。Web Cryptoとモジュール形式のWeb Workerをサポートするブラウザーが必要です。
+[ローカルのデモ](http://127.0.0.1:8000/)を開きます。ローカルやプレビューで生成したQRも本番デモを開きます。Web Cryptoとモジュール形式のWeb Workerをサポートするブラウザーが必要です。
 
 ## 開発時の検証
 

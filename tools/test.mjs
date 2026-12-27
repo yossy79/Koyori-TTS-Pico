@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {synthesize,unpack,wav} from '../docs/engine.mjs';
 import {readKana} from '../docs/kana.mjs';
-import {verify,encode,decode,shareCode,paintCode} from '../docs/transport.mjs';
+import {DEMO_URL,verify,encode,decode,shareCode,paintCode} from '../docs/transport.mjs';
 import jsQR from '../docs/vendor/jsQR.js';
 import qrcode from '../docs/vendor/qrcode.js';
 
@@ -41,8 +41,10 @@ function scan(qr,scale) {
   paintCode(canvas,qr,scale);
   return jsQR(pixels,canvas.width,canvas.height,{inversionAttempts:'dontInvert'}).data;
 }
-for(const base of ['https://example.org/','https://pico.example.org/demo/','https://preview-12345.example.org/']) {
+assert.equal(DEMO_URL,'https://koyori.yosbase.dev/pico/');
+for(const base of [DEMO_URL,'https://example.org/','https://pico.example.org/demo/','https://preview-12345.example.org/']) {
   const {qr,url}=shareCode(qrcode,base,model);
+  assert.equal(url,base+'#P1.'+encode(model));
   assert.ok(url.length<2000);
   for(const scale of [2,8]) {
     const scanned=scan(qr,scale);

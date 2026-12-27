@@ -13,7 +13,7 @@ with Image.open(WEB / "model.png") as image:
 with Image.open(WEB / "koyori-pico-996B.png") as image:
     url = zxingcpp.read_barcode(image.convert("RGB")).text
     base, body = url.split("#P1.")
-    assert base == "https://koyori-tts-pico.pages.dev/" and len(body) == 1594
+    assert base == "https://koyori.yosbase.dev/pico/" and len(body) == 1594
     recovered = b"".join(int(body[i:i+8], 36).to_bytes(5 if i < 1592 else 1, "big")
                          for i in range(0, len(body), 8))
     assert recovered == data

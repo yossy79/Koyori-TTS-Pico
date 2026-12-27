@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import {verify,decode,shareCode,paintCode} from './transport.mjs';
+import {DEMO_URL,verify,decode,shareCode,paintCode} from './transport.mjs';
 
 const $=s=>document.querySelector(s);
 const field=$('#text'), status=$('#status'), play=$('#play'), seek=$('#seek'), wave=$('#wave');
@@ -185,16 +185,13 @@ async function activate(hash,fromScreen) {
   $('#send-title span').textContent='別の端末で試す';
   update(0);
   try {
-    const base=location.origin+location.pathname;
-    const {qr,url}=shareCode(window.qrcode,base,model);
+    const {qr,url}=shareCode(window.qrcode,DEMO_URL,model);
     link=url;
     paintCode(qrCanvas,qr);
     showQR();
     $('#copy').hidden=$('#copy').disabled=false;
-    if(['localhost','127.0.0.1','[::1]'].includes(location.hostname))
-      $('#qr-info').textContent='ローカル確認用です。公開先でQRを保存してください。';
   } catch {
-    $('#qr-info').textContent='共有用QRを作成できませんでした。短い公開URLでお試しください。';
+    $('#qr-info').textContent='共有用QRを作成できませんでした。ページを開き直してください。';
   }
 }
 function showError(e) {
