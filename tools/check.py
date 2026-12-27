@@ -10,6 +10,13 @@ data = (ROOT / VOICE / "model/pico.bin").read_bytes()
 assert len(data) == 996 and sha256(data).hexdigest() == SHA
 with Image.open(WEB / "model.png") as image:
     assert zxingcpp.read_barcode(image.convert("RGB")).bytes == data
+with Image.open(WEB / "koyori-pico-996B.png") as image:
+    url = zxingcpp.read_barcode(image.convert("RGB")).text
+    base, body = url.split("#P1.")
+    assert base == "https://koyori-tts-pico.pages.dev/" and len(body) == 1594
+    recovered = b"".join(int(body[i:i+8], 36).to_bytes(5 if i < 1592 else 1, "big")
+                         for i in range(0, len(body), 8))
+    assert recovered == data
 for filename in ["NOTICE", "LICENSE", "LICENSE-model.md", "LICENSING.md",
                  VOICE+"NOTICE.md", VOICE+"MODEL_CARD.md", VOICE+"tatoeba.tsv"]:
     assert (ROOT / filename).read_bytes() == (WEB / filename).read_bytes(), filename
@@ -25,4 +32,4 @@ class CheckFiles(HTMLParser):
 
 for page in WEB.glob("*.html"):
     CheckFiles().feed(page.read_text(encoding="utf-8"))
-print("QR, notices and static links OK")
+print("Binary QR, production URL QR, notices and static links OK")
