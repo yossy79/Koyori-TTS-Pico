@@ -23,13 +23,24 @@ for filename in ["NOTICE", "LICENSE", "LICENSE-model.md", "LICENSING.md",
 
 
 class CheckFiles(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.links = []
+
     def handle_starttag(self, tag, attrs):
         for key, value in attrs:
+            if tag == "a" and key == "href":
+                self.links.append(value)
             if key in ("href", "src") and not urlsplit(value).scheme:
                 path = (WEB / urlsplit(value).path).resolve()
                 assert path.is_relative_to(WEB) and path.exists(), value
 
 
 for page in WEB.glob("*.html"):
-    CheckFiles().feed(page.read_text(encoding="utf-8"))
+    check = CheckFiles()
+    check.feed(page.read_text(encoding="utf-8"))
+    if page.name == "index.html":
+        # The .html redirect at the public proxy drops the /pico/ prefix.
+        assert check.links.count(base + "terms") == 2, check.links
+        assert (WEB / "terms.html").is_file()
 print("Binary QR, production URL QR, notices and static links OK")
